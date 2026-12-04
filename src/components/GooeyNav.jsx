@@ -238,6 +238,7 @@ const GooeyNav = ({
   className = '',
   style
 }) => {
+  
   const [innerIndex, setInnerIndex] = useState(initialActiveIndex);
   const current = Math.min(Math.max(0, activeIndex ?? innerIndex), Math.max(0, items.length - 1));
   const stageRef = useRef(null);
