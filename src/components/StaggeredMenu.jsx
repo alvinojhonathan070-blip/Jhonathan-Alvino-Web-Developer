@@ -368,15 +368,15 @@ export const StaggeredMenu = ({
             >
               <span
                 ref={barTopRef}
-                className="sm-icon-line absolute left-1/2 top-1/2 w-full h-0.5 bg-current rounded-0.5 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+                className="sm-icon-line absolute left-1/2 top-1/2 w-full h-2 bg-current rounded-0.5 -translate-x-1/2 -translate-y-1/2 will-change-transform"
               />
               <span
                 ref={barMidRef}
-                className="sm-icon-line absolute left-1/2 top-1/2 w-full h-0.5 bg-current rounded-0.5 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+                className="sm-icon-line absolute left-1/2 top-1/2 w-full h-2 bg-current rounded-0.5 -translate-x-1/2 -translate-y-1/2 will-change-transform"
               />
               <span
                 ref={barBotRef}
-                className="sm-icon-line absolute left-1/2 top-1/2 w-full h-0.5 bg-current rounded-0.5 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+                className="sm-icon-line absolute left-1/2 top-1/2 w-full h-2 bg-current rounded-0.5 -translate-x-1/2 -translate-y-1/2 will-change-transform"
               />
             </span>
           </button>
