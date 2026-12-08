@@ -816,7 +816,7 @@ const GooeyNav = ({
         <canvas ref={canvasRef} className="pointer-events-none absolute left-0 top-0" aria-hidden="true" />
         <span
           ref={fallbackRef}
-          className="pointer-events-none absolute left-0 top-0 hidden rounded-full bg-[var(--gn-pill)]"
+          className="pointer-events-none absolute left-0 top-0 hidden rounded-full bg-(--gn-pill)"
           aria-hidden="true"
         />
         <ul ref={listRef} className={LIST}>

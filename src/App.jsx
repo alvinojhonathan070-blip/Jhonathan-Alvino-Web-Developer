@@ -65,7 +65,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 ScrollTrigger.config({ ignoreMobileResize: true })
 const CONTACT_EMAIL = 'alvinojhonathan070@gmail.com'
 
-const FORM_ENDPOINT = ''
+const FORM_ENDPOINT = 'https://formspree.io/f/xyeknpzv'
 
 const SECTION_IDS = ['hero', 'about', 'projects', 'contact']
 
@@ -74,13 +74,7 @@ const LOW_END =
   ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory ?? 8) <= 4)
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('load', () => setTimeout(loadLanyard, 500), { once: true })
-
-  for (const src of [FotoJojo, LogoLanyard]) {
-    const img = new Image()
-    img.src = src
-    img.decode?.().catch(() => {})
-  }
+  window.addEventListener('load', () => setTimeout(loadLanyard, 1200), { once: true })
 }
 
 const projects = [
@@ -131,7 +125,6 @@ const translation = {
       'Saya seorang Frontend Developer yang fokus pada React dan Tailwind CSS. Saya suka mengubah desain menjadi website yang responsif, cepat, dan punya detail interaksi yang halus.',
     besideCode:
       'Di luar kode, saya terus belajar hal baru soal UI, animasi, dan performa web.',
-    availability: 'Terbuka untuk proyek freelance',
     infoFocus: 'Fokus',
     infoFocusValue: 'React + Tailwind',
     infoService: 'Layanan',
@@ -141,7 +134,6 @@ const translation = {
     projectsTitle: 'Portofolio Terpilih',
     projectsDesc:
       'Beberapa antarmuka web yang saya kerjakan dengan fokus pada struktur grid, responsivitas, dan detail gerak.',
-    projectsCount: 'Proyek',
     visit: 'Buka ↗',
     descKodein:
       'Landing page dan paket layanan company profile dengan fokus tipografi editorial dan transisi presisi.',
@@ -152,7 +144,6 @@ const translation = {
     contactTitle: 'Punya proyek? Ayo ngobrol.',
     contactDesc:
       'Ceritakan kebutuhan website kamu: landing page, company profile, atau yang lain. Saya biasanya membalas dalam satu hari.',
-    contactVia: 'Atau hubungi langsung',
     formTitle: 'Kirim pesan',
     formName: 'Nama',
     formNamePh: 'Nama kamu',
@@ -168,7 +159,6 @@ const translation = {
     formReply: 'Dibalas dalam ±1 hari kerja',
     mailSubject: 'Pesan dari',
     footerTagline: 'Frontend Developer yang membangun antarmuka web cepat, rapi, dan nyaman dipakai.',
-    footerRights: 'Seluruh hak cipta dilindungi.',
     backToTop: 'Kembali ke atas',
   },
   en: {
@@ -188,7 +178,6 @@ const translation = {
       "I'm a front-end developer specializing in React and Tailwind CSS. I enjoy turning designs into responsive, fast websites with refined interaction details.",
     besideCode:
       "Outside of code, I'm constantly learning new things about UI, animation, and web performance.",
-    availability: 'Open for freelance projects',
     infoFocus: 'Focus',
     infoFocusValue: 'React + Tailwind',
     infoService: 'Services',
@@ -198,7 +187,6 @@ const translation = {
     projectsTitle: 'Selected Portfolio',
     projectsDesc:
       'Selected web interfaces built with a focus on grid structure, responsiveness, and motion detail.',
-    projectsCount: 'Projects',
     visit: 'Visit ↗',
     descKodein:
       'Landing page and company profile service packages with a focus on editorial typography and precision transitions.',
@@ -209,7 +197,6 @@ const translation = {
     contactTitle: "Got a project? Let's talk.",
     contactDesc:
       'Tell me what you need: a landing page, a company profile, or something else. I usually reply within a day.',
-    contactVia: 'Or reach me directly',
     formTitle: 'Send a message',
     formName: 'Name',
     formNamePh: 'Your name',
@@ -225,7 +212,6 @@ const translation = {
     formReply: 'Replies within ~1 business day',
     mailSubject: 'Message from',
     footerTagline: 'Front-end developer building web interfaces that are fast, clean, and comfortable to use.',
-    footerRights: 'All rights reserved.',
     backToTop: 'Back to top',
   },
 }
@@ -310,85 +296,46 @@ function useScrollSpy(ids) {
   return active
 }
 
-function whenReady(cb, delay = 0) {
-  let timer = 0
-  let idle = 0
-  let cancelled = false
-
-  const run = () => {
-    timer = setTimeout(() => {
-      if ('requestIdleCallback' in window) {
-        idle = requestIdleCallback(() => !cancelled && cb(), { timeout: 1500 })
-      } else {
-        cb()
-      }
-    }, delay)
-  }
-
-  if (document.readyState === 'complete') run()
-  else window.addEventListener('load', run, { once: true })
-
-  return () => {
-    cancelled = true
-    clearTimeout(timer)
-    if (idle) cancelIdleCallback(idle)
-    window.removeEventListener('load', run)
-  }
-}
-
-function useDeferredMM(scope, setup, delay = 400) {
+function useDeferredMM(scope, setup) {
   useGSAP(
-    (_ctx, contextSafe) => {
-      let mm
-      const cancel = whenReady(
-        contextSafe(() => {
-          mm = gsap.matchMedia(scope.current)
-          setup(mm)
-        }),
-        delay
-      )
-      return () => {
-        cancel()
-        if (mm) mm.revert()
-      }
+    () => {
+      const mm = gsap.matchMedia(scope.current)
+      setup(mm)
+      return () => mm.revert()
     },
     { scope }
   )
 }
 
 function useParallax(scope) {
-  useDeferredMM(
-    scope,
-    (mm) => {
-      if (LOW_END) return
-      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
-        gsap.utils.toArray('[data-speed]').forEach((el) => {
-          const speed = parseFloat(el.dataset.speed) || 0
-          const section = el.closest('section')
-          if (!section || !speed) return
-          const isHero = section.id === 'hero'
+  useDeferredMM(scope, (mm) => {
+    if (LOW_END) return
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.utils.toArray('[data-speed]').forEach((el) => {
+        const speed = parseFloat(el.dataset.speed) || 0
+        const section = el.closest('section')
+        if (!section || !speed) return
+        const isHero = section.id === 'hero'
 
-          gsap.fromTo(
-            el,
-            { y: () => (isHero ? 0 : -window.innerHeight * speed) },
-            {
-              y: () => section.offsetHeight * speed,
-              ease: 'none',
-              force3D: true,
-              scrollTrigger: {
-                trigger: section,
-                start: isHero ? 'top top' : 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-                invalidateOnRefresh: true,
-              },
-            }
-          )
-        })
+        gsap.fromTo(
+          el,
+          { y: () => (isHero ? 0 : -window.innerHeight * speed) },
+          {
+            y: () => section.offsetHeight * speed,
+            ease: 'none',
+            force3D: true,
+            scrollTrigger: {
+              trigger: section,
+              start: isHero ? 'top top' : 'top bottom',
+              end: 'bottom top',
+              scrub: 0.25,
+              invalidateOnRefresh: true,
+            },
+          }
+        )
       })
-    },
-    400
-  )
+    })
+  })
 }
 
 function Visible({
@@ -468,28 +415,13 @@ const DragBounds = memo(function DragBounds({
     const onUp = () => {
       start = null
     }
-
     const onMove = (e) => {
-      if (!e.isTrusted || !start || !e.buttons) return
+      if (!start || !e.buttons) return
       const dx = Math.min(maxRight, Math.max(-maxLeft, e.clientX - start.x))
       const dy = Math.min(maxDown, Math.max(-maxUp, e.clientY - start.y))
-      const x = start.x + dx
-      const y = start.y + dy
-      if (x === e.clientX && y === e.clientY) return
-
-      e.stopPropagation()
-      e.target.dispatchEvent(
-        new PointerEvent('pointermove', {
-          bubbles: true,
-          cancelable: true,
-          clientX: x,
-          clientY: y,
-          buttons: e.buttons,
-          pointerId: e.pointerId,
-          pointerType: e.pointerType,
-          isPrimary: e.isPrimary,
-        })
-      )
+      if (Math.abs(e.clientX - (start.x + dx)) > 0 || Math.abs(e.clientY - (start.y + dy)) > 0) {
+        e.stopPropagation()
+      }
     }
 
     el.addEventListener('pointerdown', onDown, true)
@@ -595,6 +527,7 @@ const Header = memo(function Header({ lang, onToggleLang, t }) {
 
 const Hero = memo(function Hero({ t }) {
   const ref = useRef(null)
+  const [showMobile3D, setShowMobile3D] = useState(false)
   const isTablet = useMediaQuery('(min-width: 768px)')
   const isDesktop = useMediaQuery('(min-width: 1100px)')
 
@@ -606,20 +539,16 @@ const Hero = memo(function Hero({ t }) {
 
   useParallax(ref)
 
-  useGSAP(
+useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap
-          .timeline({ defaults: { ease: 'power4.out' } })
-          .from('.hero-eyebrow', { y: 20, opacity: 0, duration: 0.8 })
-          .from('.hero-line', { yPercent: 110, duration: 1.1, stagger: 0.12 }, '-=0.5')
-          .from('.hero-desc', { y: 24, opacity: 0, duration: 0.8 }, '-=0.6')
-          .from(
-            '.hero-btn',
-            { y: 24, opacity: 0, duration: 0.7, stagger: 0.12, clearProps: 'all' },
-            '-=0.5'
-          )
+          .timeline({ defaults: { ease: 'power3.out' } })
+          .from('.hero-eyebrow', { y: 14, duration: 0.45 })
+          .from('.hero-line', { yPercent: 60, duration: 0.55, stagger: 0.08 }, '-=0.3')
+          .from('.hero-desc', { y: 14, duration: 0.45 }, '-=0.35')
+          .from('.hero-btn', { y: 14, duration: 0.4, stagger: 0.08, clearProps: 'all' }, '-=0.3')
       })
       return () => mm.revert()
     },
@@ -720,7 +649,7 @@ const Hero = memo(function Hero({ t }) {
             </a>
             <a
               href='#contact'
-              className='hero-btn inline-flex shrink-0 items-center justify-center self-center whitespace-nowrap rounded-full border border-white/20 bg-white font-body font-semibold text-black transition-colors duration-150 hover:bg-[#b6f500] active:scale-95 h-14 px-9 text-base md:h-12 md:px-8 md:text-sm'
+              className='hero-btn inline-flex shrink-0 items-center justify-center self-center whitespace-nowrap rounded-full border border-white/20 bg-white font-body font-semibold text-black transition-colors duration-150 hover:bg-[#b6f500] active:scale-95 h-11 px-5 text-sm md:h-14 md:px-8 md:text-md'
             >
               {t.contactMe}
             </a>
@@ -732,34 +661,52 @@ const Hero = memo(function Hero({ t }) {
         className='relative left-[18%] -mt-10 h-[85vh] w-full z-10
                    md:absolute md:left-auto md:mt-0 md:top-0 md:right-[8%] md:h-full md:w-[40%]
                    lg:right-[5%] lg:w-1/2 touch-pan-y'
-        maxUp={60}
-        maxDown={50}
-        maxLeft={80}
-        maxRight={10}
+        maxUp={80}
+        maxDown={200}
+        maxLeft={110}
+        maxRight={20}
       >
-        <Visible className='w-full h-full' rootMargin='200px' mountDelay={300} unmountDelay={4000} idle={false}>
-          <Lanyard
-            frontImage={FotoJojo}
-            backImage={LogoLanyard}
-            imageFit='cover'
-            cardColor='#ffffff'
-            orientation='portrait'
-            finish='matte'
-            cornerRadius={0.3}
-            size={lanyardCfg.size}
-            anchor={lanyardCfg.anchor}
-            strapLength={lanyardCfg.strap}
-            strapColor='#000000'
-            strapWidth={0.6}
-            metal='graphite'
-            gravity={0.35}
-            damping={0.5}
-            elasticity={0.5}
-            breeze={0.5}
-            interactive
-            intro
-          />
-        </Visible>
+        {isTablet || showMobile3D ? (
+          <Visible className='w-full h-full' rootMargin='200px' mountDelay={200} unmountDelay={4000} idle={false}>
+            <Lanyard
+              frontImage={FotoJojo}
+              backImage={LogoLanyard}
+              imageFit='cover'
+              cardColor='#ffffff'
+              orientation='portrait'
+              finish='matte'
+              cornerRadius={0.3}
+              size={lanyardCfg.size}
+              anchor={lanyardCfg.anchor}
+              strapLength={lanyardCfg.strap}
+              strapColor='#000000'
+              strapWidth={0.6}
+              metal='graphite'
+              gravity={0.35}
+              damping={0.5}
+              elasticity={0.5}
+              breeze={0.5}
+              interactive
+              intro
+            />
+          </Visible>
+        ) : (
+          <button
+            type='button'
+            onClick={() => setShowMobile3D(true)}
+            className='relative w-full h-full flex flex-col items-center justify-center gap-3 cursor-pointer'
+          >
+            <img
+              src={FotoJojo}
+              alt='Jhonathan Alvino'
+              className='w-56 h-72 object-cover rounded-3xl border border-white/15'
+              decoding='async'
+            />
+            <span className='rounded-full border border-white/20 bg-[#1C1C1C]/90 px-4 py-1.5 font-mono text-xs text-[#b6f500]'>
+              Tap for 3D Lanyard
+            </span>
+          </button>
+        )}
       </DragBounds>
     </section>
   )
@@ -801,11 +748,11 @@ const TechStrip = memo(function TechStrip({ t }) {
         </Visible>
         <div
           aria-hidden
-          className='pointer-events-none absolute inset-y-0 left-0 w-[10%] bg-gradient-to-r from-[#232323] to-transparent'
+          className='pointer-events-none absolute inset-y-0 left-0 w-[10%] bg-linear-to-r from-[#232323] to-transparent'
         />
         <div
           aria-hidden
-          className='pointer-events-none absolute inset-y-0 right-0 w-[10%] bg-gradient-to-l from-[#232323] to-transparent'
+          className='pointer-events-none absolute inset-y-0 right-0 w-[10%] bg-linear-to-l from-[#232323] to-transparent'
         />
       </div>
     </section>
@@ -916,14 +863,6 @@ const About = memo(function About({ t }) {
           <h2 className='about-title text-4xl md:text-5xl font-bold text-white mb-6'>{t.hello}</h2>
           <p className='about-text text-lg text-white/70 leading-relaxed mb-4'>{t.aboutDes}</p>
           <p className='about-text text-lg text-white/70 leading-relaxed mb-6'>{t.besideCode}</p>
-
-          <div className='about-pill inline-flex items-center gap-3 rounded-full border border-[#b6f500]/30 bg-[#b6f500]/10 px-4 py-2 text-sm font-medium text-[#b6f500]'>
-            <span className='relative flex h-2.5 w-2.5'>
-              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-[#b6f500] opacity-60' />
-              <span className='relative inline-flex h-2.5 w-2.5 rounded-full bg-[#b6f500]' />
-            </span>
-            {t.availability}
-          </div>
 
           <div className='mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3'>
             {infoCards.map((item) => (
@@ -1097,9 +1036,6 @@ const Projects = memo(function Projects({ t }) {
               <span className='block text-2xl font-bold text-[#b6f500]'>
                 {String(projects.length).padStart(2, '0')}
               </span>
-              <span className='text-[11px] uppercase tracking-[0.2em] text-white/45'>
-                {t.projectsCount}
-              </span>
             </div>
           </div>
         </div>
@@ -1128,10 +1064,6 @@ const Projects = memo(function Projects({ t }) {
     </section>
   )
 })
-
-/* -------------------------------------------------------------------------- */
-/*  Contact                                                                   */
-/* -------------------------------------------------------------------------- */
 
 const fieldCls =
   'w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/30 transition-colors duration-150 focus:border-[#b6f500]/70 focus:outline-none'
@@ -1207,12 +1139,12 @@ const Contact = memo(function Contact({ t }) {
     >
       <div
         aria-hidden
-        className='pointer-events-none absolute -top-40 -right-40 h-[32rem] w-[32rem]'
+        className='pointer-events-none absolute -top-40 -right-40 h-128 w-lg'
         style={{ background: 'radial-gradient(circle, rgba(182,245,0,0.10) 0%, transparent 70%)' }}
       />
       <div
         aria-hidden
-        className='pointer-events-none absolute -bottom-48 -left-40 h-[28rem] w-[28rem]'
+        className='pointer-events-none absolute -bottom-48 -left-40 h-112 w-md'
         style={{ background: 'radial-gradient(circle, rgba(182,245,0,0.06) 0%, transparent 70%)' }}
       />
 
@@ -1228,18 +1160,7 @@ const Contact = memo(function Contact({ t }) {
             {t.contactDesc}
           </p>
 
-          <div className='contact-reveal mt-6 inline-flex items-center gap-3 rounded-full border border-[#b6f500]/30 bg-[#b6f500]/10 px-4 py-2 text-sm font-medium text-[#b6f500]'>
-            <span className='relative flex h-2.5 w-2.5'>
-              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-[#b6f500] opacity-60' />
-              <span className='relative inline-flex h-2.5 w-2.5 rounded-full bg-[#b6f500]' />
-            </span>
-            {t.availability}
-          </div>
-
-          <p className='contact-reveal mt-10 mb-3 font-mono text-[11px] uppercase tracking-[0.25em] text-white/40'>
-            {t.contactVia}
-          </p>
-          <ul className='contact-reveal flex flex-col gap-3 max-w-md'>
+          <ul className='contact-reveal mt-5 flex flex-col gap-3 max-w-md'>
             {contactLinks.map((c) => (
               <li key={c.key}>
                 <a
@@ -1412,7 +1333,7 @@ const Footer = memo(function Footer({ t }) {
 
         <div className='mt-12 pt-6 border-t border-white/10 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4'>
           <p className='text-xs text-white/40'>
-            © {year} Jhonathan Alvino. {t.footerRights}
+            © {year} Jhonathan Alvino.
           </p>
           <a
             href='#hero'
@@ -1427,29 +1348,10 @@ const Footer = memo(function Footer({ t }) {
   )
 })
 
-/* -------------------------------------------------------------------------- */
-/*  App                                                                       */
-/* -------------------------------------------------------------------------- */
-
 function App() {
   const [lang, setLang] = useState('id')
   const t = translation[lang]
   const toggleLang = useCallback(() => setLang((l) => (l === 'id' ? 'en' : 'id')), [])
-
-  useEffect(() => {
-    let idle = 0
-    const timer = setTimeout(() => {
-      const preload = () => {
-        loadElectricLogo()
-      }
-      if ('requestIdleCallback' in window) idle = requestIdleCallback(preload, { timeout: 3000 })
-      else preload()
-    }, 3500)
-    return () => {
-      clearTimeout(timer)
-      if (idle) cancelIdleCallback(idle)
-    }
-  }, [])
 
   return (
     <>
